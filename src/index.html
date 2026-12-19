@@ -1,0 +1,1755 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>RONDA! — Jaga Kampung</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#0d1526; --bg2:#111c33; --panel:#16233d; --panel2:#1b2c4c;
+    --ink:#f4ecd8; --muted:#c3cbdf; --faint:#93a2c4;
+    --lamp:#ffc94d; --lamp-ink:#2a1c02; --red:#e5484d; --red-soft:#ff8a8e;
+    --teal:#3ec6b8; --line:#2b3d63; --good:#7ee08a;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    min-height:100dvh;
+  }
+  button{ font:inherit; cursor:pointer; }
+  button:focus-visible{ outline:3px solid var(--lamp); outline-offset:2px; }
+  .app{ max-width:480px; margin:0 auto; padding:10px 10px 14px; }
+  [hidden]{ display:none !important; }
+
+  /* ---------- Menu ---------- */
+  .hero{ border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  .hero svg{ display:block; width:100%; height:auto; }
+  h1.title{
+    margin:14px 0 0; text-align:center; font-size:56px; line-height:1;
+    font-weight:900; letter-spacing:.5px; color:var(--lamp);
+    text-shadow:0 3px 0 #7a4d00, 0 6px 18px rgba(0,0,0,.55);
+  }
+  .subtitle{ text-align:center; margin:6px 0 0; font-size:17px; font-weight:700; letter-spacing:2.5px; text-transform:uppercase; color:var(--ink); }
+  .lede{ text-align:center; color:var(--muted); font-size:15px; line-height:1.5; margin:10px 6px 0; }
+  .how{
+    margin:14px 0 0; padding:12px 14px 12px 34px; background:var(--panel);
+    border:1px solid var(--line); border-radius:14px; color:var(--muted);
+    font-size:14px; line-height:1.55;
+  }
+  .how li{ margin:3px 0; }
+  .how b{ color:var(--ink); }
+  .btn-primary{
+    display:block; width:100%; margin-top:14px; padding:16px;
+    background:var(--lamp); color:var(--lamp-ink); border:0; border-radius:14px;
+    font-size:19px; font-weight:900; letter-spacing:.4px;
+    box-shadow:0 4px 0 #a8730a, 0 10px 22px rgba(0,0,0,.4);
+  }
+  .btn-primary:active{ transform:translateY(2px); box-shadow:0 2px 0 #a8730a; }
+  .legend{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  @media (max-width:380px){ .legend{ grid-template-columns:1fr; } }
+  .legend-box{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .legend-box h2{ margin:0 0 8px; font-size:14px; letter-spacing:1.6px; text-transform:uppercase; color:var(--lamp); }
+  .legend-row{ display:flex; gap:9px; align-items:flex-start; padding:6px 0; border-top:1px solid rgba(43,61,99,.6); }
+  .legend-row:first-of-type{ border-top:0; }
+  .legend-row .dot{ flex:0 0 auto; width:26px; height:26px; border-radius:8px; display:grid; place-items:center; background:var(--bg2); border:1px solid var(--line); }
+  .legend-row .dot svg{ width:19px; height:19px; }
+  .legend-row .nm{ font-weight:800; font-size:13.5px; line-height:1.25; }
+  .legend-row .ds{ color:var(--muted); font-size:12.5px; line-height:1.4; }
+  .legend-row .cost{ color:var(--lamp); font-weight:800; }
+  .warn{
+    margin-top:12px; padding:11px 13px; border-radius:12px; font-size:14px; line-height:1.5;
+    background:rgba(229,72,77,.14); border:1px solid rgba(229,72,77,.55); color:#ffd9da;
+  }
+  .warn b{ color:#fff; }
+
+  /* ---------- HUD ---------- */
+  .hud{ display:flex; flex-direction:column; gap:7px; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+  .stat{ background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:6px 4px 7px; text-align:center; }
+  .stat .lb{ font-size:10.5px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; color:var(--faint); }
+  .stat .vl{ font-size:19px; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .stat.kas .vl{ color:var(--lamp); }
+  .stat.nyawa .vl{ color:var(--red-soft); }
+  .controls{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; }
+  .ctl{
+    min-height:40px; padding:8px 4px; border-radius:11px; border:1px solid var(--line);
+    background:var(--panel2); color:var(--ink); font-weight:800; font-size:12.5px; white-space:nowrap;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+  }
+  .ctl svg{ width:16px; height:16px; flex:0 0 auto; }
+  .ctl[aria-pressed="true"]{ background:var(--lamp); color:var(--lamp-ink); border-color:var(--lamp); }
+
+  /* ---------- Board ---------- */
+  .board-wrap{
+    position:relative; margin:9px auto 0;
+    width:min(100%, 480px, calc((100dvh - 382px) * 0.75));
+    min-width:min(100%, 270px);
+  }
+  canvas#board{
+    display:block; width:100%; aspect-ratio:9/12; border-radius:14px;
+    border:1px solid var(--line); background:var(--bg); touch-action:manipulation;
+  }
+  .toast{
+    position:absolute; top:10px; left:50%; transform:translate(-50%,-6px);
+    max-width:92%; padding:8px 14px; border-radius:999px; text-align:center;
+    background:rgba(10,16,30,.92); border:1px solid var(--lamp); color:var(--ink);
+    font-size:13.5px; font-weight:800; opacity:0; pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease; z-index:6;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  .toast.bad{ border-color:var(--red); color:#ffe1e2; }
+
+  .tower-panel{
+    position:absolute; left:8px; right:8px; bottom:8px; z-index:5;
+    background:rgba(13,21,38,.96); border:1px solid var(--lamp); border-radius:14px;
+    padding:10px 12px; box-shadow:0 12px 28px rgba(0,0,0,.5);
+  }
+  .tower-panel .tp-head{ display:flex; align-items:baseline; gap:8px; }
+  .tower-panel .tp-name{ font-weight:900; font-size:16px; }
+  .tower-panel .tp-lv{ color:var(--lamp); font-weight:900; font-size:13px; }
+  .tower-panel .tp-stats{ color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .tower-panel .tp-btns{ display:flex; gap:8px; margin-top:9px; }
+  .tp-btn{
+    flex:1; min-height:46px; border-radius:11px; border:1px solid var(--line);
+    font-weight:900; font-size:14px; padding:8px 6px;
+  }
+  .tp-up{ background:var(--lamp); color:var(--lamp-ink); border-color:var(--lamp); }
+  .tp-sell{ background:var(--panel2); color:var(--ink); }
+  .tp-close{ flex:0 0 46px; background:transparent; color:var(--muted); font-size:17px; }
+  .tp-btn.cant{ opacity:.45; }
+
+  .overlay{
+    position:absolute; inset:0; z-index:7; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(8,13,24,.72);
+  }
+  .overlay .card{
+    width:100%; max-width:340px; max-height:100%; overflow:auto;
+    background:rgba(17,28,51,.97); border:1px solid var(--line); border-radius:16px;
+    padding:20px 18px; text-align:center;
+  }
+  .overlay h2{ margin:0; font-size:30px; font-weight:900; line-height:1.15; }
+  .overlay .gelar{ margin:8px 0 0; color:var(--lamp); font-weight:900; font-size:17px; }
+  .overlay .sub{ color:var(--muted); font-size:14px; line-height:1.5; margin:8px 0 0; }
+  .score-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0 4px; }
+  .score-grid .cell{ background:var(--panel); border:1px solid var(--line); border-radius:11px; padding:9px 4px; }
+  .score-grid .lb{ font-size:10.5px; font-weight:800; letter-spacing:1.1px; text-transform:uppercase; color:var(--faint); }
+  .score-grid .vl{ font-size:21px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .score-grid .cell.big{ grid-column:1/-1; }
+  .score-grid .cell.big .vl{ font-size:32px; color:var(--lamp); }
+  .btn-ghost{
+    display:block; width:100%; margin-top:9px; padding:13px; border-radius:12px;
+    background:transparent; border:1px solid var(--line); color:var(--ink); font-weight:800; font-size:15px;
+  }
+  #endOverlay.win{ background:linear-gradient(180deg, rgba(255,169,77,.35), rgba(255,201,77,.12) 45%, rgba(8,13,24,.78)); }
+  #endOverlay.lose{ background:rgba(40,8,12,.72); }
+
+  /* ---------- Wave button + dock ---------- */
+  .btn-wave{
+    display:block; width:100%; margin-top:9px; padding:14px 10px; min-height:52px;
+    border-radius:13px; border:0; font-size:17px; font-weight:900; letter-spacing:.3px;
+    background:var(--red); color:#fff; box-shadow:0 4px 0 #8f2329, 0 10px 20px rgba(0,0,0,.35);
+  }
+  .btn-wave:active:not(:disabled){ transform:translateY(2px); box-shadow:0 2px 0 #8f2329; }
+  .btn-wave:disabled{
+    background:var(--panel2); color:var(--muted); box-shadow:none; cursor:default;
+    border:1px solid var(--line);
+  }
+  .dock{ display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-top:9px; }
+  .card-tower{
+    min-height:104px; text-align:center; border-radius:13px; padding:7px 4px 6px;
+    background:var(--panel); border:2px solid var(--line); color:var(--ink);
+    display:flex; flex-direction:column; gap:3px; align-items:center; justify-content:flex-start;
+  }
+  .card-tower .ic{
+    flex:0 0 auto; width:30px; height:30px; border-radius:9px; display:grid; place-items:center;
+    background:var(--bg2); border:1px solid var(--line);
+  }
+  .card-tower .ic svg{ width:20px; height:20px; }
+  .card-tower .nm{ font-weight:900; font-size:12px; line-height:1.15; min-height:2.3em; display:flex; align-items:center; }
+  .card-tower .rl{ color:var(--muted); font-size:10.5px; line-height:1.3; min-height:3.9em; }
+  .card-tower .pr{ color:var(--lamp); font-weight:900; font-size:13px; margin-top:auto; }
+  .card-tower.sel{ border-color:var(--lamp); background:var(--panel2); box-shadow:0 0 0 2px rgba(255,201,77,.35); }
+  .card-tower.cant{ opacity:.45; }
+  .hint{ text-align:center; color:var(--faint); font-size:12.5px; margin:9px 4px 0; line-height:1.45; }
+  @media (prefers-reduced-motion: reduce){
+    .toast{ transition:none; }
+    .btn-primary:active, .btn-wave:active:not(:disabled){ transform:none; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <!-- ================= MENU ================= -->
+  <section id="menuScreen" aria-label="Menu utama">
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 460 150" role="presentation">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a1224"/><stop offset="1" stop-color="#1b2c4c"/>
+          </linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#ffc94d" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#ffc94d" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="460" height="150" fill="url(#sky)"/>
+        <g fill="#f4ecd8">
+          <circle cx="38" cy="24" r="1.6"/><circle cx="96" cy="14" r="1.2"/><circle cx="150" cy="34" r="1.5"/>
+          <circle cx="210" cy="16" r="1.2"/><circle cx="268" cy="30" r="1.6"/><circle cx="330" cy="14" r="1.2"/>
+          <circle cx="70" cy="52" r="1.1"/><circle cx="300" cy="52" r="1.1"/><circle cx="430" cy="66" r="1.3"/>
+        </g>
+        <circle cx="402" cy="38" r="34" fill="url(#glow)" opacity=".55"/>
+        <circle cx="402" cy="38" r="17" fill="#f7e7bd"/>
+        <circle cx="395" cy="32" r="3.4" fill="#e3cf9e"/><circle cx="409" cy="44" r="2.6" fill="#e3cf9e"/>
+        <g>
+          <rect x="0" y="118" width="460" height="32" fill="#0a1120"/>
+          <path d="M0 150 L150 118 L250 118 L360 150 Z" fill="#c9b083" opacity=".9"/>
+          <path d="M0 150 L150 118 L250 118 L360 150 Z" fill="none" stroke="#8a744a" stroke-width="2"/>
+        </g>
+        <g fill="#16233d" stroke="#2b3d63" stroke-width="1.5">
+          <path d="M8 118 V88 L44 66 L80 88 V118 Z"/>
+          <path d="M86 118 V94 L116 76 L146 94 V118 Z"/>
+          <path d="M300 118 V90 L338 68 L376 90 V118 Z"/>
+          <path d="M382 118 V96 L412 80 L442 96 V118 Z"/>
+        </g>
+        <g fill="#ffc94d">
+          <rect x="30" y="94" width="11" height="13" rx="1.5"/>
+          <rect x="54" y="94" width="11" height="13" rx="1.5" opacity=".55"/>
+          <rect x="108" y="98" width="10" height="12" rx="1.5"/>
+          <rect x="326" y="94" width="11" height="13" rx="1.5"/>
+          <rect x="404" y="100" width="10" height="12" rx="1.5" opacity=".7"/>
+        </g>
+        <g>
+          <circle cx="196" cy="82" r="30" fill="url(#glow)"/>
+          <rect x="194" y="82" width="4" height="38" fill="#0a1120"/>
+          <circle cx="196" cy="80" r="6" fill="#ffc94d"/>
+          <circle cx="262" cy="92" r="22" fill="url(#glow)"/>
+          <rect x="260" y="92" width="4" height="28" fill="#0a1120"/>
+          <circle cx="262" cy="90" r="5" fill="#ffc94d"/>
+        </g>
+        <g>
+          <rect x="214" y="104" width="34" height="16" rx="3" fill="#3a2a16"/>
+          <path d="M210 104 L231 90 L252 104 Z" fill="#5a3d1c"/>
+          <rect x="226" y="108" width="9" height="12" fill="#ffc94d"/>
+        </g>
+      </svg>
+    </div>
+
+    <h1 class="title">RONDA!</h1>
+    <p class="subtitle">Jaga Kampung</p>
+    <p class="lede">Satu malam, satu gang, sepuluh gelombang penyusup. Jaga rumah warga dari jam 22.00 sampai fajar menyingsing.</p>
+
+    <ol class="how">
+      <li><b>Pilih kartu penjaga</b> di bawah, lalu ketuk petak kosong untuk memasangnya. Gang tanah harus tetap kosong.</li>
+      <li><b>Pencet tombol gelombang</b> saat siap. Penyusup menyusuri gang berbentuk S menuju rumah warga di ujung.</li>
+      <li>Yang tertangkap menambah <b>kas RT</b>. Yang lolos mengurangi <b>nyawa rumah</b>. Ketuk penjaga terpasang untuk upgrade atau jual.</li>
+      <li>Tahan <b>10 gelombang</b> sampai jam 04.00. Kalau nyawa habis, kampung kebobolan.</li>
+    </ol>
+
+    <button class="btn-primary" id="btnStartMenu" type="button">Mulai Ronda</button>
+
+    <div class="legend">
+      <div class="legend-box">
+        <h2>Penjaga</h2>
+        <div id="legendTowers"></div>
+      </div>
+      <div class="legend-box">
+        <h2>Penyusup</h2>
+        <div id="legendEnemies"></div>
+      </div>
+    </div>
+
+    <p class="warn"><b>Awas tuyul!</b> Makhluk gaib itu tembus senter dan mercon. Hanya <b>kentongan</b> dan <b>anjing kampung</b> yang bisa menangkapnya.</p>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="gameScreen" hidden aria-label="Permainan">
+    <header class="hud">
+      <div class="stats">
+        <div class="stat kas"><div class="lb">Kas RT</div><div class="vl" id="hudKas">220</div></div>
+        <div class="stat nyawa"><div class="lb">Nyawa</div><div class="vl" id="hudNyawa">20</div></div>
+        <div class="stat"><div class="lb">Gelombang</div><div class="vl" id="hudWave">1/10</div></div>
+        <div class="stat"><div class="lb">Jam</div><div class="vl" id="hudClock">22.00</div></div>
+      </div>
+      <div class="controls">
+        <button class="ctl" id="btnPause" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+          <span id="btnPauseLabel">Jeda</span>
+        </button>
+        <button class="ctl" id="btnSpeed" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5l7 7-7 7z"/><path d="M12 5l7 7-7 7z"/></svg>
+          <span id="btnSpeedLabel">Kecepatan 1x</span>
+        </button>
+        <button class="ctl" id="btnSound" type="button" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 010 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="btnSoundLabel">Suara Nyala</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="board" role="img" aria-label="Papan kampung: gang berbentuk S dari kiri atas menuju rumah warga di kanan bawah. Ketuk petak untuk memasang penjaga."></canvas>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="tower-panel" id="towerPanel" hidden>
+        <div class="tp-head">
+          <span class="tp-name" id="tpName">Penjaga</span>
+          <span class="tp-lv" id="tpLevel">Level 1</span>
+        </div>
+        <div class="tp-stats" id="tpStats"></div>
+        <div class="tp-btns">
+          <button class="tp-btn tp-up" id="btnUpgrade" type="button">Upgrade</button>
+          <button class="tp-btn tp-sell" id="btnSell" type="button">Jual</button>
+          <button class="tp-btn tp-close" id="btnClosePanel" type="button" aria-label="Tutup panel">&times;</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="pauseOverlay" hidden>
+        <div class="card">
+          <h2>Jeda Dulu</h2>
+          <p class="sub">Ngopi dulu di pos ronda. Penyusup ikut berhenti, kok.</p>
+          <button class="btn-primary" id="btnResume" type="button">Lanjut Ronda</button>
+          <button class="btn-ghost" id="btnRestartPause" type="button">Mulai Ulang Malam Ini</button>
+          <button class="btn-ghost" id="btnMenuPause" type="button">Kembali ke Menu</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="endOverlay" hidden>
+        <div class="card">
+          <h2 id="endTitle">Fajar Tiba!</h2>
+          <p class="gelar" id="endGelar">Kepala Ronda Legendaris</p>
+          <p class="sub" id="endSub"></p>
+          <div class="score-grid">
+            <div class="cell big"><div class="lb">Skor Akhir</div><div class="vl" id="endScore">0</div></div>
+            <div class="cell"><div class="lb">Gelombang</div><div class="vl" id="endWave">10/10</div></div>
+            <div class="cell"><div class="lb">Tertangkap</div><div class="vl" id="endCaught">0</div></div>
+            <div class="cell"><div class="lb">Nyawa Tersisa</div><div class="vl" id="endNyawa">0</div></div>
+            <div class="cell"><div class="lb">Kas Tersisa</div><div class="vl" id="endKas">0</div></div>
+          </div>
+          <button class="btn-primary" id="btnAgain" type="button">Main Lagi</button>
+          <button class="btn-ghost" id="btnMenuEnd" type="button">Kembali ke Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-wave" id="btnWave" type="button">Mulai Ronda — Gelombang 1</button>
+
+    <div class="dock" id="dock" role="group" aria-label="Pilihan penjaga"></div>
+    <p class="hint" id="hint">Pilih kartu, lalu ketuk petak kosong di samping gang.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= Data persis sesuai spek ================= */
+var COLS = 9, ROWS = 12;
+var WAYPOINTS = [
+  {x:-1, y:1.5}, {x:7.5, y:1.5}, {x:7.5, y:4.5}, {x:1.5, y:4.5},
+  {x:1.5, y:7.5}, {x:7.5, y:7.5}, {x:7.5, y:10.5}, {x:9.5, y:10.5}
+];
+
+var TOWERS = {
+  senter:    { id:"senter",    name:"Warga Senter",  cost:50,  range:2.6, damage:9,  rate:2.0,  aoe:0,   slow:0,    slowDur:0,   canHitTuyul:false, role:"Cepat, jarak menengah",      color:"#ffc94d" },
+  kentongan: { id:"kentongan", name:"Kentongan",     cost:85,  range:2.2, damage:6,  rate:0.8,  aoe:1.2, slow:0.35, slowDur:1.2, canHitTuyul:true,  role:"Area + lambatkan, anti-tuyul", color:"#d9a05b" },
+  anjing:    { id:"anjing",    name:"Anjing Kampung",cost:75,  range:1.8, damage:16, rate:1.4,  aoe:0,   slow:0,    slowDur:0,   canHitTuyul:true,  role:"Sakit, anti-tuyul x2",        color:"#e8e3d5" },
+  mercon:    { id:"mercon",    name:"Mercon",        cost:130, range:3.0, damage:34, rate:0.55, aoe:1.6, slow:0,    slowDur:0,   canHitTuyul:false, role:"Ledakan area besar",          color:"#e5484d" }
+};
+var TOWER_ORDER = ["senter","kentongan","anjing","mercon"];
+
+var ENEMIES = {
+  jemuran: { id:"jemuran", name:"Maling Jemuran", hp:34,   speed:1.15, reward:6,   leak:1, trait:"Bawa buntalan kain, jalan santai.", color:"#7fb2e5" },
+  motor:   { id:"motor",   name:"Maling Motor",   hp:55,   speed:1.9,  reward:9,   leak:1, trait:"Ngebut di gang sempit.",            color:"#e5484d" },
+  tuyul:   { id:"tuyul",   name:"Tuyul",          hp:26,   speed:1.5,  reward:11,  leak:1, trait:"Gaib: cuma kena kentongan & anjing.", color:"#cfe8d8" },
+  begal:   { id:"begal",   name:"Begal",          hp:320,  speed:0.75, reward:28,  leak:3, trait:"Badan besar, nyawa tebal.",          color:"#9a6ee8" },
+  bos:     { id:"bos",     name:"Bos Maling",     hp:1400, speed:0.6,  reward:150, leak:5, trait:"Dalang semua keributan malam ini.",  color:"#ffc94d" }
+};
+
+/* Komposisi gelombang deterministik: disebar merata, begal masuk di
+   paruh akhir gelombang, bos selalu penutup gelombang 10. */
+function buildWave(counts){
+  var order = ["jemuran","motor","tuyul"];
+  var left = {}, total = {}, i, t;
+  for (i = 0; i < order.length; i++){ t = order[i]; left[t] = counts[t] || 0; total[t] = left[t]; }
+  var out = [];
+  for (;;){
+    var best = null, bestRatio = -1;
+    for (i = 0; i < order.length; i++){
+      t = order[i];
+      if (left[t] > 0){
+        var r = left[t] / total[t];
+        if (r > bestRatio){ bestRatio = r; best = t; }
+      }
+    }
+    if (!best) break;
+    out.push(best); left[best]--;
+  }
+  var begal = counts.begal || 0;
+  for (i = 0; i < begal; i++){
+    var pos = Math.min(out.length, Math.floor(out.length * (0.62 + 0.16 * i)) + i);
+    out.splice(pos, 0, "begal");
+  }
+  if (counts.bos) out.push("bos");
+  return out;
+}
+var WAVES = [
+  buildWave({ jemuran:8 }),
+  buildWave({ jemuran:7, motor:3 }),
+  buildWave({ jemuran:6, motor:3, tuyul:4 }),
+  buildWave({ jemuran:9, motor:6, tuyul:5 }),
+  buildWave({ jemuran:9, motor:6, tuyul:6, begal:1 }),
+  buildWave({ jemuran:11, motor:8, tuyul:8, begal:2 }),
+  buildWave({ jemuran:13, motor:10, tuyul:9, begal:3 }),
+  buildWave({ jemuran:15, motor:12, tuyul:11, begal:3 }),
+  buildWave({ jemuran:16, motor:13, tuyul:12, begal:4 }),
+  buildWave({ jemuran:12, motor:9, tuyul:9, begal:4, bos:1 })
+];
+
+/* Sel yang dilewati gang */
+var PATH_CELLS = {};
+(function(){
+  function mark(c, r){ if (c >= 0 && c < COLS && r >= 0 && r < ROWS) PATH_CELLS[c + "," + r] = true; }
+  var c, r;
+  for (c = 0; c <= 7; c++) mark(c, 1);
+  for (r = 1; r <= 4; r++) mark(7, r);
+  for (c = 1; c <= 7; c++) mark(c, 4);
+  for (r = 4; r <= 7; r++) mark(1, r);
+  for (c = 1; c <= 7; c++) mark(c, 7);
+  for (r = 7; r <= 10; r++) mark(7, r);
+  for (c = 7; c <= 8; c++) mark(c, 10);
+})();
+function isPath(col, row){ return !!PATH_CELLS[col + "," + row]; }
+
+/* ================= State ================= */
+var S = {
+  screen: "menu",          // menu | playing | paused | gameover | win
+  kas: 220, nyawa: 20, wave: 1,
+  towers: [], enemies: [],
+  caught: 0, score: 0,
+  waveActive: false, queue: [], spawnTimer: 0,
+  waveTotal: 0, waveCleared: 0,
+  selectedType: null, selectedTower: null,
+  speed: 1, soundOn: true,
+  time: 0, shake: 0
+};
+window.S = S;
+
+var effects = [], particles = [], floaters = [];
+var flashCell = null, hoverCell = null;
+var animTime = 0;
+
+function updateScore(){
+  S.score = S.kas + S.nyawa * 50 + S.caught * 10 + (S.screen === "win" ? 500 : 0);
+}
+function towerAt(col, row){
+  for (var i = 0; i < S.towers.length; i++)
+    if (S.towers[i].col === col && S.towers[i].row === row) return S.towers[i];
+  return null;
+}
+function towerDamage(t){ return TOWERS[t.type].damage * Math.pow(1.6, t.level - 1); }
+function towerRange(t){ return TOWERS[t.type].range * Math.pow(1.1, t.level - 1); }
+function upgradeCost(t){ return Math.round(TOWERS[t.type].cost * 0.7 + 1e-6); }
+function sellValue(t){ return Math.round(t.invested * 0.7 + 1e-6); }
+
+/* ================= Suara prosedural ================= */
+var audioCtx = null, masterGain = null, lastSoundAt = {};
+function initAudio(){
+  if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.5;
+    masterGain.connect(audioCtx.destination);
+  } catch (e) { audioCtx = null; }
+}
+function tone(freqA, freqB, dur, type, vol, delay){
+  if (!audioCtx || !S.soundOn) return;
+  var t0 = audioCtx.currentTime + (delay || 0);
+  var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freqA, t0);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqB), t0 + dur);
+  g.gain.setValueAtTime(vol || 0.2, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.connect(g); g.connect(masterGain);
+  osc.start(t0); osc.stop(t0 + dur + 0.02);
+}
+function noiseBurst(dur, vol, cutoff, delay){
+  if (!audioCtx || !S.soundOn) return;
+  var t0 = audioCtx.currentTime + (delay || 0);
+  var len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+  var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  var data = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  var src = audioCtx.createBufferSource(); src.buffer = buf;
+  var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = cutoff || 900;
+  var g = audioCtx.createGain(); g.gain.value = vol || 0.3;
+  src.connect(f); f.connect(g); g.connect(masterGain);
+  src.start(t0);
+}
+function playSound(name){
+  if (!S.soundOn || !audioCtx) return;
+  var now = performance.now();
+  var gap = { kentongan:90, anjing:140, mercon:120, kas:70, senter:160 }[name] || 0;
+  if (gap && lastSoundAt[name] && now - lastSoundAt[name] < gap) return;
+  lastSoundAt[name] = now;
+  try {
+    if (name === "kentongan"){ tone(420, 190, 0.09, "triangle", 0.32); noiseBurst(0.03, 0.12, 2600); }
+    else if (name === "anjing"){ tone(520, 240, 0.09, "sawtooth", 0.16); tone(560, 260, 0.09, "sawtooth", 0.14, 0.12); }
+    else if (name === "mercon"){ noiseBurst(0.32, 0.5, 700); tone(120, 40, 0.3, "sine", 0.4); }
+    else if (name === "senter"){ tone(1500, 1100, 0.04, "sine", 0.035); }
+    else if (name === "kas"){ tone(880, 880, 0.07, "sine", 0.14); tone(1318, 1318, 0.1, "sine", 0.14, 0.06); }
+    else if (name === "leak"){ tone(523, 523, 0.14, "square", 0.13); tone(392, 392, 0.18, "square", 0.13, 0.15); }
+    else if (name === "place"){ tone(240, 140, 0.1, "triangle", 0.25); }
+    else if (name === "upgrade"){ tone(660, 660, 0.08, "triangle", 0.18); tone(880, 880, 0.08, "triangle", 0.18, 0.08); tone(1100, 1100, 0.12, "triangle", 0.18, 0.16); }
+    else if (name === "sell"){ tone(990, 660, 0.12, "sine", 0.16); }
+    else if (name === "wave"){ tone(392, 392, 0.12, "triangle", 0.2); tone(523, 523, 0.12, "triangle", 0.2, 0.12); tone(659, 659, 0.18, "triangle", 0.2, 0.24); }
+    else if (name === "win"){ [523,659,784,1046].forEach(function(f, i){ tone(f, f, 0.22, "triangle", 0.2, i * 0.16); }); }
+    else if (name === "lose"){ [392,330,262,196].forEach(function(f, i){ tone(f, f * 0.94, 0.26, "triangle", 0.2, i * 0.19); }); }
+  } catch (e) { /* audio tidak boleh menjatuhkan game */ }
+}
+
+/* ================= DOM ================= */
+function $(id){ return document.getElementById(id); }
+var el = {
+  menu: $("menuScreen"), game: $("gameScreen"),
+  kas: $("hudKas"), nyawa: $("hudNyawa"), wave: $("hudWave"), clock: $("hudClock"),
+  btnPause: $("btnPause"), btnPauseLabel: $("btnPauseLabel"),
+  btnSpeed: $("btnSpeed"), btnSpeedLabel: $("btnSpeedLabel"),
+  btnSound: $("btnSound"), btnSoundLabel: $("btnSoundLabel"),
+  board: $("board"), toast: $("toast"), btnWave: $("btnWave"), dock: $("dock"),
+  hint: $("hint"), panel: $("towerPanel"), tpName: $("tpName"), tpLevel: $("tpLevel"),
+  tpStats: $("tpStats"), btnUpgrade: $("btnUpgrade"), btnSell: $("btnSell"),
+  pauseOverlay: $("pauseOverlay"), endOverlay: $("endOverlay"),
+  endTitle: $("endTitle"), endGelar: $("endGelar"), endSub: $("endSub"),
+  endScore: $("endScore"), endWave: $("endWave"), endCaught: $("endCaught"),
+  endNyawa: $("endNyawa"), endKas: $("endKas")
+};
+var ctx = el.board.getContext("2d");
+var view = { w: 360, h: 480, cell: 40, dpr: 1 };
+
+var TOWER_ICONS = {
+  senter: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="1.8" stroke-linecap="round"><path d="M4 15l5-5 3 3-5 5H4z" fill="#ffc94d" stroke="none"/><path d="M13 6l6-2-2 6M15 10l5 1M11 4l1-2" /></svg>',
+  kentongan: '<svg viewBox="0 0 24 24" fill="none" stroke="#d9a05b" stroke-width="1.8" stroke-linecap="round"><path d="M5 3v4M19 3v4"/><rect x="4" y="7" width="16" height="7" rx="3.5" fill="#8a5a2b" stroke="#d9a05b"/><path d="M9 7v7M15 7v7M7 18l4-3"/></svg>',
+  anjing: '<svg viewBox="0 0 24 24" fill="#e8e3d5"><path d="M3 15c0-3 3-5 7-5l3-4 2 2 4 1-1 3-3 1v5h-2.4v-4H8v4H5.6v-4C4 14.6 3 15 3 15z"/><circle cx="16.5" cy="8.5" r="1" fill="#0d1526"/></svg>',
+  mercon: '<svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="8" width="4.4" height="12" rx="1.4" fill="#e5484d" stroke="none"/><rect x="13" y="8" width="4.4" height="12" rx="1.4" fill="#b02a30" stroke="none"/><path d="M9 8c0-2 1-3 3-3.4M15 8c0-2 1-3 3-3.4" stroke="#ffc94d"/><path d="M12 2.5v2M9.5 3l1.4 1.4M14.5 3L13.1 4.4" stroke="#ffc94d"/></svg>'
+};
+var ENEMY_ICONS = {
+  jemuran: '<svg viewBox="0 0 24 24" fill="none" stroke="#7fb2e5" stroke-width="1.8" stroke-linecap="round"><circle cx="15" cy="6" r="2.6" fill="#7fb2e5" stroke="none"/><path d="M14 9l-1 6M13 15l-3 5M13 15l3 5"/><path d="M5 5c3-1.6 6 .4 6.6 3L9 12c-2.8.4-5-1.4-5.4-4C3.4 6.6 4 5.5 5 5z" fill="#7fb2e5" fill-opacity=".35"/></svg>',
+  motor: '<svg viewBox="0 0 24 24" fill="none" stroke="#e5484d" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="17" r="3.2"/><circle cx="18" cy="17" r="3.2"/><path d="M6 17l4-6h4l4 6M10 11l2-4h3"/></svg>',
+  tuyul: '<svg viewBox="0 0 24 24" fill="#cfe8d8" fill-opacity=".75"><circle cx="12" cy="7" r="4"/><path d="M8.5 12c2.3-1 4.7-1 7 0l1 7H7.5z"/></svg>',
+  begal: '<svg viewBox="0 0 24 24" fill="#9a6ee8"><circle cx="12" cy="5.5" r="3"/><path d="M4 21c0-6 3.6-9.5 8-9.5S20 15 20 21z"/></svg>',
+  bos: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffc94d" stroke-width="1.8" stroke-linecap="round"><path d="M4 11h16M7 11V6.5C7 5 9.2 4 12 4s5 1 5 2.5V11" fill="#ffc94d" fill-opacity=".3"/><circle cx="12" cy="16" r="3.4" fill="#ffc94d" stroke="none"/><path d="M12 14.2v3.6M10.8 15.2h2.4" stroke="#2a1c02"/></svg>'
+};
+
+var toastTimer = null;
+function showToast(msg, bad){
+  el.toast.textContent = msg;
+  el.toast.className = "toast show" + (bad ? " bad" : "");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.toast.className = "toast"; }, 1900);
+}
+function reject(col, row, msg){
+  if (col != null) flashCell = { col: col, row: row, until: performance.now() + 480 };
+  if (msg) showToast(msg, true);
+  return false;
+}
+
+/* ================= Aksi pemain (dipakai UI + API) ================= */
+function placeTower(type, col, row){
+  var spec = TOWERS[type];
+  if (!spec) return reject(col, row, "Penjaga tidak dikenal.");
+  if (S.screen !== "playing" && S.screen !== "paused") return false;
+  col = Math.floor(col); row = Math.floor(row);
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return reject(null, null, "Di luar kampung.");
+  if (isPath(col, row)) return reject(col, row, "Gang harus tetap kosong.");
+  if (towerAt(col, row)) return reject(col, row, "Petak sudah ada penjaganya.");
+  if (S.kas < spec.cost) return reject(col, row, "Kas RT tidak cukup untuk " + spec.name + ".");
+  S.kas -= spec.cost;
+  var t = {
+    type: type, col: col, row: row, x: col + 0.5, y: row + 0.5,
+    level: 1, invested: spec.cost, cooldown: 0, angle: -Math.PI / 2, flash: 0, target: null
+  };
+  S.towers.push(t);
+  S.selectedTower = t;
+  S.selectedType = null;
+  playSound("place");
+  spawnParticles(t.x, t.y, 10, "#ffc94d", 1.1);
+  updateScore(); syncUI();
+  return true;
+}
+function upgradeTower(col, row){
+  var t = towerAt(Math.floor(col), Math.floor(row));
+  if (!t) return reject(col, row, "Tidak ada penjaga di petak itu.");
+  if (S.screen !== "playing" && S.screen !== "paused") return false;
+  if (t.level >= 3) return reject(col, row, TOWERS[t.type].name + " sudah level maks.");
+  var cost = upgradeCost(t);
+  if (S.kas < cost) return reject(col, row, "Kas RT tidak cukup untuk upgrade.");
+  S.kas -= cost;
+  t.invested += cost;
+  t.level += 1;
+  S.selectedTower = t;
+  playSound("upgrade");
+  spawnParticles(t.x, t.y, 16, "#7ee08a", 1.4);
+  floaters.push({ x: t.x, y: t.y - 0.5, t: 0, dur: 1, text: "Level " + t.level, color: "#7ee08a" });
+  updateScore(); syncUI();
+  return true;
+}
+function sellTower(col, row){
+  var t = towerAt(Math.floor(col), Math.floor(row));
+  if (!t) return reject(col, row, "Tidak ada penjaga di petak itu.");
+  if (S.screen !== "playing" && S.screen !== "paused") return false;
+  var value = sellValue(t);
+  S.kas += value;
+  S.towers.splice(S.towers.indexOf(t), 1);
+  if (S.selectedTower === t) S.selectedTower = null;
+  playSound("sell");
+  floaters.push({ x: t.x, y: t.y - 0.5, t: 0, dur: 1, text: "+" + value, color: "#ffc94d" });
+  updateScore(); syncUI();
+  return true;
+}
+function startWave(){
+  if (S.screen !== "playing" || S.waveActive || S.wave > 10) return false;
+  S.queue = WAVES[S.wave - 1].slice();
+  S.waveTotal = S.queue.length;
+  S.waveCleared = 0;
+  S.waveActive = true;
+  S.spawnTimer = 0.9;
+  spawnNext();
+  playSound("wave");
+  showToast("Gelombang " + S.wave + " datang dari ujung gang!");
+  syncUI();
+  return true;
+}
+function startGame(){
+  S.screen = "playing";
+  S.kas = 220; S.nyawa = 20; S.wave = 1;
+  S.towers.length = 0; S.enemies.length = 0;
+  S.caught = 0; S.waveActive = false; S.queue = [];
+  S.waveTotal = 0; S.waveCleared = 0;
+  S.selectedType = null; S.selectedTower = null;
+  S.time = 0; S.shake = 0;
+  effects.length = 0; particles.length = 0; floaters.length = 0;
+  flashCell = null; hoverCell = null;
+  updateScore();
+  el.menu.hidden = true;
+  el.game.hidden = false;
+  el.pauseOverlay.hidden = true;
+  el.endOverlay.hidden = true;
+  resizeCanvas();
+  syncUI();
+  showToast("Pasang penjaga, lalu mulai gelombang 1.");
+}
+
+/* ================= Simulasi ================= */
+function spawnNext(){
+  if (!S.queue.length) return;
+  var id = S.queue.shift();
+  var spec = ENEMIES[id];
+  var hp = spec.hp * (1 + (S.wave - 1) * 0.38);
+  S.enemies.push({
+    type: id, x: WAYPOINTS[0].x, y: WAYPOINTS[0].y, wp: 1,
+    hp: hp, maxHp: hp, speed: spec.speed, reward: spec.reward, leak: spec.leak,
+    dist: 0, slowTimer: 0, dead: false, leaked: false, face: 1, wob: Math.random() * 6.28
+  });
+}
+function spawnParticles(x, y, n, color, power){
+  for (var i = 0; i < n; i++){
+    var a = Math.random() * 6.283, sp = (0.4 + Math.random() * 0.9) * (power || 1);
+    particles.push({
+      x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.7,
+      t: 0, dur: 0.45 + Math.random() * 0.5, color: color,
+      size: 0.035 + Math.random() * 0.05
+    });
+  }
+  if (particles.length > 420) particles.splice(0, particles.length - 420);
+}
+function killEnemy(e){
+  e.dead = true;
+  S.caught += 1;
+  S.waveCleared += 1;
+  S.kas += e.reward;
+  spawnParticles(e.x, e.y, e.type === "bos" ? 46 : 13, e.type === "tuyul" ? "#cfe8d8" : "#ffc94d", e.type === "bos" ? 2 : 1.2);
+  floaters.push({ x: e.x, y: e.y - 0.45, t: 0, dur: 0.95, text: "+" + e.reward, color: "#ffc94d" });
+  playSound("kas");
+  updateScore();
+}
+function damageEnemy(e, dmg){
+  if (e.dead || e.leaked) return;
+  e.hp -= dmg;
+  e.hurt = 0.12;
+  if (e.hp <= 0) killEnemy(e);
+}
+function leakEnemy(e){
+  e.leaked = true;
+  S.waveCleared += 1;
+  S.nyawa = Math.max(0, S.nyawa - e.leak);
+  S.shake = Math.min(0.22, 0.1 + e.leak * 0.03);
+  spawnParticles(Math.min(e.x, COLS - 0.2), e.y, 16, "#e5484d", 1.3);
+  floaters.push({ x: COLS - 0.7, y: e.y - 0.55, t: 0, dur: 1.1, text: "-" + e.leak + " nyawa", color: "#ff8a8e" });
+  playSound("leak");
+  updateScore();
+  if (S.nyawa <= 0) endGame(false);
+}
+function fireTower(t, target){
+  var spec = TOWERS[t.type];
+  var dmg = towerDamage(t);
+  t.flash = 0.22;
+  t.angle = Math.atan2(target.y - t.y, target.x - t.x);
+  if (spec.aoe > 0){
+    effects.push({
+      kind: t.type === "mercon" ? "boom" : "ring",
+      x: target.x, y: target.y, r: spec.aoe, t: 0, dur: t.type === "mercon" ? 0.34 : 0.42,
+      color: spec.color
+    });
+    spawnParticles(target.x, target.y, t.type === "mercon" ? 18 : 7, spec.color, t.type === "mercon" ? 1.8 : 1);
+    var hits = S.enemies.slice();
+    for (var i = 0; i < hits.length; i++){
+      var e = hits[i];
+      if (e.dead || e.leaked) continue;
+      if (e.type === "tuyul" && !spec.canHitTuyul) continue;
+      var dx = e.x - target.x, dy = e.y - target.y;
+      if (dx * dx + dy * dy <= spec.aoe * spec.aoe){
+        if (spec.slow > 0) e.slowTimer = Math.max(e.slowTimer, spec.slowDur);
+        damageEnemy(e, dmg);
+      }
+    }
+  } else {
+    effects.push({ kind: "beam", x: t.x, y: t.y - 0.12, x2: target.x, y2: target.y - 0.1, t: 0, dur: 0.13, color: spec.color });
+    var d = dmg;
+    if (t.type === "anjing" && target.type === "tuyul") d = dmg * 2;
+    damageEnemy(target, d);
+  }
+  playSound(t.type);
+}
+function endGame(won){
+  S.screen = won ? "win" : "gameover";
+  S.waveActive = false;
+  updateScore();
+  playSound(won ? "win" : "lose");
+  var gelar;
+  if (won && S.nyawa >= 15) gelar = "Kepala Ronda Legendaris";
+  else if (won && S.nyawa >= 7) gelar = "Penjaga Kampung Sejati";
+  else if (won) gelar = "Pahlawan Fajar Kampung";
+  else if (S.wave >= 6) gelar = "Kentongan Terakhir";
+  else gelar = "Ronda Ketiduran";
+  el.endOverlay.className = "overlay " + (won ? "win" : "lose");
+  el.endTitle.textContent = won ? "Fajar Tiba!" : "Kampung Kebobolan";
+  el.endGelar.textContent = gelar;
+  el.endSub.textContent = won
+    ? "Jam 04.00, ayam berkokok, dan rumah warga utuh. Ronda malam ini resmi legendaris."
+    : "Nyawa rumah habis di gelombang " + S.wave + ". Besok malam kita jaga lebih rapat lagi.";
+  el.endScore.textContent = S.score;
+  el.endWave.textContent = Math.min(S.wave, 10) + "/10";
+  el.endCaught.textContent = S.caught;
+  el.endNyawa.textContent = S.nyawa;
+  el.endKas.textContent = S.kas;
+  el.endOverlay.hidden = false;
+  syncUI();
+}
+function completeWave(){
+  S.waveActive = false;
+  var bonus = 15 + S.wave * 3;
+  S.kas += bonus;
+  if (S.wave >= 10){
+    updateScore();
+    endGame(true);
+    return;
+  }
+  showToast("Gelombang " + S.wave + " bersih! Bonus kas +" + bonus + ".");
+  playSound("kas");
+  S.wave += 1;
+  updateScore();
+  syncUI();
+}
+function stepOnce(dt){
+  S.time += dt;
+  var i, e, t;
+
+  /* Spawn */
+  if (S.waveActive && S.queue.length){
+    S.spawnTimer -= dt;
+    while (S.spawnTimer <= 0 && S.queue.length){
+      spawnNext();
+      S.spawnTimer += 0.9;
+    }
+  }
+
+  /* Gerak musuh */
+  for (i = 0; i < S.enemies.length; i++){
+    e = S.enemies[i];
+    if (e.dead || e.leaked) continue;
+    if (e.hurt > 0) e.hurt -= dt;
+    var slowFactor = 1;
+    if (e.slowTimer > 0){ e.slowTimer -= dt; slowFactor = 0.65; }
+    var move = e.speed * slowFactor * dt;
+    while (move > 0 && e.wp < WAYPOINTS.length){
+      var wp = WAYPOINTS[e.wp];
+      var dx = wp.x - e.x, dy = wp.y - e.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= move){
+        e.x = wp.x; e.y = wp.y; e.dist += d; move -= d; e.wp += 1;
+        if (Math.abs(dx) > 0.01) e.face = dx > 0 ? 1 : -1;
+      } else {
+        e.x += dx / d * move; e.y += dy / d * move; e.dist += move; move = 0;
+        if (Math.abs(dx) > 0.01) e.face = dx > 0 ? 1 : -1;
+      }
+    }
+    if (e.wp >= WAYPOINTS.length && !e.leaked){
+      leakEnemy(e);
+      if (S.screen !== "playing") return;
+    }
+  }
+
+  /* Tower menembak: target = paling jauh masuk gang, dalam range */
+  for (i = 0; i < S.towers.length; i++){
+    t = S.towers[i];
+    if (t.cooldown > 0) t.cooldown -= dt;
+    if (t.flash > 0) t.flash -= dt;
+    var spec = TOWERS[t.type], range = towerRange(t), best = null;
+    for (var j = 0; j < S.enemies.length; j++){
+      e = S.enemies[j];
+      if (e.dead || e.leaked) continue;
+      if (e.type === "tuyul" && !spec.canHitTuyul) continue;
+      var ddx = e.x - t.x, ddy = e.y - t.y;
+      if (ddx * ddx + ddy * ddy <= range * range){
+        if (!best || e.dist > best.dist) best = e;
+      }
+    }
+    t.target = best;
+    if (best){
+      t.angle = Math.atan2(best.y - t.y, best.x - t.x);
+      if (t.cooldown <= 0){
+        fireTower(t, best);
+        t.cooldown = 1 / spec.rate;
+      }
+    }
+  }
+
+  /* Bersihkan musuh selesai */
+  for (i = S.enemies.length - 1; i >= 0; i--)
+    if (S.enemies[i].dead || S.enemies[i].leaked) S.enemies.splice(i, 1);
+
+  /* Efek */
+  for (i = effects.length - 1; i >= 0; i--){ effects[i].t += dt; if (effects[i].t >= effects[i].dur) effects.splice(i, 1); }
+  for (i = particles.length - 1; i >= 0; i--){
+    var p = particles[i];
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 2.2 * dt;
+    if (p.t >= p.dur) particles.splice(i, 1);
+  }
+  for (i = floaters.length - 1; i >= 0; i--){ floaters[i].t += dt; if (floaters[i].t >= floaters[i].dur) floaters.splice(i, 1); }
+  if (S.shake > 0) S.shake = Math.max(0, S.shake - dt * 0.55);
+
+  /* Gelombang selesai? */
+  if (S.waveActive && !S.queue.length && S.enemies.length === 0 && S.screen === "playing")
+    completeWave();
+}
+function step(dt){
+  if (S.screen !== "playing" || !(dt > 0)) return;
+  var remaining = Math.min(dt, 7200);
+  while (remaining > 0 && S.screen === "playing"){
+    var h = Math.min(remaining, 0.05);
+    stepOnce(h);
+    remaining -= h;
+  }
+  updateScore();
+  syncUI();
+}
+
+/* ================= Jam malam ================= */
+function clockText(){
+  var progress = 0;
+  if (S.waveTotal > 0) progress = Math.min(1, S.waveCleared / S.waveTotal);
+  var minutes = 22 * 60 + (Math.min(S.wave, 10) - 1) * 36 + progress * 36;
+  if (S.screen === "win") minutes = 28 * 60;
+  minutes = Math.min(minutes, 28 * 60);
+  var hh = Math.floor(minutes / 60) % 24;
+  var mm = Math.floor(minutes % 60);
+  return (hh < 10 ? "0" : "") + hh + "." + (mm < 10 ? "0" : "") + mm;
+}
+
+/* ================= Sinkron UI ================= */
+var cardEls = {};
+function syncUI(){
+  el.kas.textContent = S.kas;
+  el.nyawa.textContent = S.nyawa;
+  el.wave.textContent = Math.min(S.wave, 10) + "/10";
+  el.clock.textContent = clockText();
+
+  var paused = S.screen === "paused";
+  el.btnPauseLabel.textContent = paused ? "Lanjut" : "Jeda";
+  el.btnPause.setAttribute("aria-pressed", paused ? "true" : "false");
+  el.btnSpeedLabel.textContent = "Kecepatan " + S.speed + "x";
+  el.btnSpeed.setAttribute("aria-pressed", S.speed === 2 ? "true" : "false");
+  el.btnSoundLabel.textContent = S.soundOn ? "Suara Nyala" : "Suara Mati";
+  el.btnSound.setAttribute("aria-pressed", S.soundOn ? "true" : "false");
+
+  if (S.screen === "win"){
+    el.btnWave.disabled = true;
+    el.btnWave.textContent = "Fajar tiba — kampung aman";
+  } else if (S.screen === "gameover"){
+    el.btnWave.disabled = true;
+    el.btnWave.textContent = "Ronda berakhir";
+  } else if (S.waveActive){
+    el.btnWave.disabled = true;
+    el.btnWave.textContent = "Penyusup tersisa: " + (S.queue.length + S.enemies.length);
+  } else if (paused){
+    el.btnWave.disabled = true;
+    el.btnWave.textContent = "Sedang jeda";
+  } else {
+    el.btnWave.disabled = false;
+    el.btnWave.textContent = S.wave === 1
+      ? "Mulai Ronda — Gelombang 1"
+      : "Gelombang Berikutnya — " + S.wave;
+  }
+
+  for (var i = 0; i < TOWER_ORDER.length; i++){
+    var id = TOWER_ORDER[i], card = cardEls[id];
+    if (!card) continue;
+    var cant = S.kas < TOWERS[id].cost;
+    card.classList.toggle("sel", S.selectedType === id);
+    card.classList.toggle("cant", cant);
+    card.setAttribute("aria-pressed", S.selectedType === id ? "true" : "false");
+    card.setAttribute("aria-disabled", cant ? "true" : "false");
+  }
+
+  var t = S.selectedTower;
+  if (t && S.towers.indexOf(t) !== -1){
+    var spec = TOWERS[t.type];
+    el.panel.hidden = false;
+    el.tpName.textContent = spec.name;
+    el.tpLevel.textContent = "Level " + t.level + (t.level >= 3 ? " (maks)" : "");
+    el.tpStats.textContent =
+      "Damage " + Math.round(towerDamage(t)) +
+      " · Jangkauan " + towerRange(t).toFixed(1) + " petak" +
+      (spec.aoe ? " · Area " + spec.aoe.toFixed(1) : "") +
+      (spec.canHitTuyul ? " · Anti-tuyul" : "");
+    if (t.level >= 3){
+      el.btnUpgrade.textContent = "Level Maks";
+      el.btnUpgrade.classList.add("cant");
+    } else {
+      el.btnUpgrade.textContent = "Upgrade · " + upgradeCost(t) + " kas";
+      el.btnUpgrade.classList.toggle("cant", S.kas < upgradeCost(t));
+    }
+    el.btnSell.textContent = "Jual · +" + sellValue(t) + " kas";
+  } else {
+    el.panel.hidden = true;
+  }
+}
+
+/* ================= Gambar ================= */
+function hash2(c, r){
+  var n = Math.sin(c * 127.1 + r * 311.7) * 43758.5453;
+  return n - Math.floor(n);
+}
+function lerp(a, b, t){ return a + (b - a) * t; }
+function mixColor(c1, c2, t){
+  return "rgb(" + Math.round(lerp(c1[0], c2[0], t)) + "," +
+                   Math.round(lerp(c1[1], c2[1], t)) + "," +
+                   Math.round(lerp(c1[2], c2[2], t)) + ")";
+}
+function dawnT(){ return Math.max(0, Math.min(1, (Math.min(S.wave, 10) - 1) / 9)); }
+
+function drawHouse(cx, cy, s, seed, litRatio){
+  var w = s * 0.82, h = s * 0.72;
+  ctx.fillStyle = "#141f38";
+  ctx.fillRect(cx - w / 2, cy - h / 2 + s * 0.08, w, h);
+  ctx.fillStyle = seed > 0.5 ? "#1e2f52" : "#24365e";
+  ctx.beginPath();
+  ctx.moveTo(cx - w / 2 - s * 0.06, cy - h / 2 + s * 0.1);
+  ctx.lineTo(cx, cy - h / 2 - s * 0.22);
+  ctx.lineTo(cx + w / 2 + s * 0.06, cy - h / 2 + s * 0.1);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, cy - h / 2 - s * 0.22); ctx.lineTo(cx, cy - h / 2 + s * 0.1); ctx.stroke();
+  var wins = [[-0.2, 0.02], [0.14, 0.02], [-0.03, 0.24]];
+  for (var i = 0; i < wins.length; i++){
+    var lit = hash2(seed * 91 + i * 7, i * 13) < litRatio;
+    ctx.fillStyle = lit ? "rgba(255,201,77,.92)" : "rgba(70,90,130,.5)";
+    ctx.fillRect(cx + wins[i][0] * s, cy + wins[i][1] * s, s * 0.13, s * 0.16);
+  }
+}
+function drawTree(cx, cy, s, seed){
+  ctx.fillStyle = "#3a2a16";
+  ctx.fillRect(cx - s * 0.035, cy + s * 0.08, s * 0.07, s * 0.3);
+  var greens = ["#14301f", "#183a26", "#1d452c"];
+  for (var i = 0; i < 3; i++){
+    ctx.fillStyle = greens[i];
+    ctx.beginPath();
+    ctx.arc(cx + (hash2(seed, i) - 0.5) * s * 0.34, cy - s * 0.08 - i * s * 0.13, s * (0.3 - i * 0.055), 0, 6.283);
+    ctx.fill();
+  }
+}
+function drawLamp(x, y, s){
+  var g = ctx.createRadialGradient(x, y - s * 0.34, 0, x, y - s * 0.34, s * 1.15);
+  g.addColorStop(0, "rgba(255,201,77,.34)");
+  g.addColorStop(1, "rgba(255,201,77,0)");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y - s * 0.34, s * 1.15, 0, 6.283); ctx.fill();
+  ctx.strokeStyle = "#0a1120"; ctx.lineWidth = Math.max(2, s * 0.055);
+  ctx.beginPath(); ctx.moveTo(x, y + s * 0.34); ctx.lineTo(x, y - s * 0.3); ctx.stroke();
+  ctx.fillStyle = "#ffc94d";
+  ctx.beginPath(); ctx.arc(x, y - s * 0.36, s * 0.1, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(255,240,200,.95)";
+  ctx.beginPath(); ctx.arc(x, y - s * 0.36, s * 0.05, 0, 6.283); ctx.fill();
+}
+
+function drawBoard(){
+  var s = view.cell, W = view.w, H = view.h, dt = dawnT();
+  var c, r, i;
+
+  /* Tanah kampung */
+  ctx.fillStyle = mixColor([13, 21, 38], [38, 48, 74], dt);
+  ctx.fillRect(0, 0, W, H);
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++){
+    var hsh = hash2(c, r);
+    if ((c + r) % 2 === 0){
+      ctx.fillStyle = "rgba(255,255,255," + (0.016 + dt * 0.02) + ")";
+      ctx.fillRect(c * s, r * s, s, s);
+    }
+    if (hsh > 0.86 && !isPath(c, r)){
+      ctx.fillStyle = "rgba(62,198,184,.10)";
+      ctx.beginPath(); ctx.arc((c + 0.3 + hsh * 0.4) * s, (r + 0.65) * s, s * 0.16, 0, 6.283); ctx.fill();
+    }
+  }
+
+  /* Bintang + bulan */
+  var starAlpha = 0.85 * (1 - dt * 0.85);
+  if (starAlpha > 0.03){
+    ctx.fillStyle = "rgba(244,236,216," + starAlpha + ")";
+    for (i = 0; i < 46; i++){
+      var sx = hash2(i, 3) * W, sy = hash2(i, 7) * H * 0.55;
+      var tw = 0.6 + 0.4 * Math.sin(animTime * 2 + i * 1.7);
+      ctx.globalAlpha = starAlpha * tw;
+      ctx.fillRect(sx, sy, 1.8, 1.8);
+    }
+    ctx.globalAlpha = 1;
+  }
+  var mx = W - s * 0.62, my = s * 0.55;
+  var mg = ctx.createRadialGradient(mx, my, 0, mx, my, s * 1.1);
+  mg.addColorStop(0, "rgba(247,231,189," + (0.3 * (1 - dt * 0.7)) + ")");
+  mg.addColorStop(1, "rgba(247,231,189,0)");
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(mx, my, s * 1.1, 0, 6.283); ctx.fill();
+  ctx.fillStyle = mixColor([247, 231, 189], [255, 214, 150], dt);
+  ctx.beginPath(); ctx.arc(mx, my, s * 0.3, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(190,165,110,.55)";
+  ctx.beginPath(); ctx.arc(mx - s * 0.1, my - s * 0.07, s * 0.07, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx + s * 0.11, my + s * 0.1, s * 0.055, 0, 6.283); ctx.fill();
+
+  /* Gang tanah */
+  function pathStroke(width, style){
+    ctx.strokeStyle = style; ctx.lineWidth = width;
+    ctx.lineJoin = "round"; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(WAYPOINTS[0].x * s, WAYPOINTS[0].y * s);
+    for (var k = 1; k < WAYPOINTS.length; k++) ctx.lineTo(WAYPOINTS[k].x * s, WAYPOINTS[k].y * s);
+    ctx.stroke();
+  }
+  pathStroke(s * 1.02, "#6e5836");
+  pathStroke(s * 0.94, mixColor([201, 176, 131], [216, 190, 146], dt));
+  pathStroke(s * 0.78, mixColor([216, 196, 154], [230, 208, 168], dt));
+  /* Kerikil + bekas roda */
+  ctx.fillStyle = "rgba(110,88,54,.5)";
+  for (i = 0; i < 130; i++){
+    var seg = Math.floor(hash2(i, 21) * (WAYPOINTS.length - 1));
+    var a = WAYPOINTS[seg], b = WAYPOINTS[seg + 1], f = hash2(i, 22);
+    var px = (a.x + (b.x - a.x) * f + (hash2(i, 23) - 0.5) * 0.6) * s;
+    var py = (a.y + (b.y - a.y) * f + (hash2(i, 24) - 0.5) * 0.6) * s;
+    if (px > 0 && px < W && py > 0 && py < H){
+      ctx.beginPath(); ctx.arc(px, py, 1.4 + hash2(i, 25) * 2, 0, 6.283); ctx.fill();
+    }
+  }
+  ctx.setLineDash([s * 0.16, s * 0.22]);
+  pathStroke(Math.max(1.5, s * 0.035), "rgba(110,88,54,.45)");
+  ctx.setLineDash([]);
+
+  /* Rumah, pohon, jemuran di petak non-gang */
+  var litRatio = 0.78 - dt * 0.45;
+  for (r = 0; r < ROWS; r++) for (c = 0; c < COLS; c++){
+    if (isPath(c, r) || towerAt(c, r)) continue;
+    var seed = hash2(c * 3 + 1, r * 5 + 2);
+    var cx = (c + 0.5) * s, cy = (r + 0.52) * s;
+    if (seed < 0.46) drawHouse(cx, cy, s, seed, litRatio);
+    else if (seed < 0.63) drawTree(cx, cy, s, seed);
+    else if (seed < 0.72){
+      /* tali jemuran */
+      ctx.strokeStyle = "rgba(195,203,223,.55)"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(cx - s * 0.4, cy - s * 0.22); ctx.lineTo(cx + s * 0.4, cy - s * 0.22); ctx.stroke();
+      var cloth = ["#7fb2e5", "#e5484d", "#f4ecd8", "#3ec6b8"];
+      for (i = 0; i < 3; i++){
+        ctx.fillStyle = cloth[Math.floor(hash2(c + i, r) * 4)];
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(cx - s * 0.34 + i * s * 0.26, cy - s * 0.22, s * 0.2, s * (0.26 + hash2(i, c) * 0.12));
+      }
+      ctx.globalAlpha = 1;
+    } else if (seed < 0.8){
+      ctx.fillStyle = "#183a26";
+      ctx.beginPath(); ctx.arc(cx - s * 0.14, cy + s * 0.16, s * 0.2, 0, 6.283); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + s * 0.16, cy + s * 0.2, s * 0.16, 0, 6.283); ctx.fill();
+    }
+  }
+
+  /* Lampu jalan di tikungan gang */
+  var lamps = [[7.5, 0.55], [0.55, 3.5], [2.5, 6.5], [7.5, 8.6], [3.5, 1.5]];
+  for (i = 0; i < lamps.length; i++) drawLamp(lamps[i][0] * s, lamps[i][1] * s, s);
+
+  /* Pintu masuk gang + rumah warga tujuan */
+  ctx.fillStyle = "#3a2a16";
+  ctx.fillRect(0, 0.62 * s, s * 0.14, s * 0.5);
+  ctx.fillRect(0, 1.88 * s, s * 0.14, s * 0.5);
+  ctx.fillStyle = "#ffc94d";
+  ctx.font = "900 " + Math.max(9, s * 0.24) + "px system-ui, sans-serif";
+  ctx.textAlign = "left"; ctx.textBaseline = "middle";
+  ctx.fillText("GANG", s * 0.08, 0.42 * s);
+  /* Rumah tujuan di ujung kanan bawah */
+  drawHouse(8.62 * s, 9.35 * s, s * 1.25, 0.9, 1);
+  ctx.font = "900 " + Math.max(9, s * 0.23) + "px system-ui, sans-serif";
+  var labelW = ctx.measureText("RUMAH WARGA").width;
+  ctx.fillStyle = "rgba(10,16,30,.88)";
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(W - labelW - s * 0.34, 11.68 * s - s * 0.24, labelW + s * 0.26, s * 0.48, s * 0.2);
+  else ctx.rect(W - labelW - s * 0.34, 11.68 * s - s * 0.24, labelW + s * 0.26, s * 0.48);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255,201,77,.6)"; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = "#ffc94d";
+  ctx.textAlign = "right";
+  ctx.fillText("RUMAH WARGA", W - s * 0.21, 11.68 * s);
+  ctx.textAlign = "left";
+
+  /* Hover / pratinjau pasang */
+  if (hoverCell && S.selectedType && S.screen === "playing"){
+    var ok = !isPath(hoverCell.col, hoverCell.row) && !towerAt(hoverCell.col, hoverCell.row) &&
+             S.kas >= TOWERS[S.selectedType].cost;
+    ctx.fillStyle = ok ? "rgba(126,224,138,.28)" : "rgba(229,72,77,.32)";
+    ctx.fillRect(hoverCell.col * s + 1, hoverCell.row * s + 1, s - 2, s - 2);
+    if (ok){
+      ctx.strokeStyle = "rgba(255,201,77,.75)"; ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.arc((hoverCell.col + 0.5) * s, (hoverCell.row + 0.5) * s, TOWERS[S.selectedType].range * s, 0, 6.283);
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  /* Kedip merah penolakan */
+  if (flashCell && performance.now() < flashCell.until){
+    var fa = 0.45 + 0.3 * Math.sin(performance.now() / 45);
+    ctx.fillStyle = "rgba(229,72,77," + fa + ")";
+    ctx.fillRect(flashCell.col * s + 1, flashCell.row * s + 1, s - 2, s - 2);
+  }
+
+  /* Ring jangkauan tower terpilih */
+  if (S.selectedTower && S.towers.indexOf(S.selectedTower) !== -1){
+    var st = S.selectedTower;
+    ctx.fillStyle = "rgba(255,201,77,.09)";
+    ctx.strokeStyle = "rgba(255,201,77,.85)"; ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath(); ctx.arc(st.x * s, st.y * s, towerRange(st) * s, 0, 6.283);
+    ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = "#ffc94d"; ctx.lineWidth = 2.4;
+    ctx.strokeRect(st.col * s + 2, st.row * s + 2, s - 4, s - 4);
+  }
+}
+
+function shadow(x, y, s, w){
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath(); ctx.ellipse(x, y, s * w, s * w * 0.32, 0, 0, 6.283); ctx.fill();
+}
+function person(x, y, s, shirt, skin, scale, bob){
+  var k = scale || 1;
+  ctx.save(); ctx.translate(x, y + bob); ctx.scale(k, k);
+  ctx.fillStyle = "#232a3d";
+  ctx.fillRect(-s * 0.13, s * 0.12, s * 0.1, s * 0.3);
+  ctx.fillRect(s * 0.04, s * 0.12, s * 0.1, s * 0.3);
+  ctx.fillStyle = shirt;
+  ctx.beginPath();
+  ctx.moveTo(-s * 0.2, s * 0.16); ctx.lineTo(-s * 0.16, -s * 0.22);
+  ctx.lineTo(s * 0.16, -s * 0.22); ctx.lineTo(s * 0.2, s * 0.16);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = skin;
+  ctx.beginPath(); ctx.arc(0, -s * 0.34, s * 0.15, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+
+function drawTower(t){
+  var s = view.cell, x = t.x * s, y = t.y * s;
+  /* alas pos ronda */
+  ctx.fillStyle = "rgba(90,61,28,.85)";
+  ctx.beginPath(); ctx.ellipse(x, y + s * 0.36, s * 0.4, s * 0.15, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = "rgba(58,42,22,.9)";
+  ctx.fillRect(x - s * 0.38, y + s * 0.3, s * 0.76, s * 0.07);
+  shadow(x, y + s * 0.38, s, 0.34);
+  var bob = Math.sin(animTime * 2.2 + t.col * 1.3 + t.row) * s * 0.012;
+
+  if (t.type === "senter"){
+    var ang = t.target ? t.angle : -Math.PI / 2 + Math.sin(animTime * 0.9 + t.col) * 0.85;
+    /* kerucut cahaya */
+    var reach = s * (t.target ? 1.5 : 1.15);
+    var spread = 0.34;
+    var grad = ctx.createRadialGradient(x, y - s * 0.1, 0, x, y - s * 0.1, reach);
+    grad.addColorStop(0, "rgba(255,226,150,.5)");
+    grad.addColorStop(1, "rgba(255,226,150,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.1);
+    ctx.lineTo(x + Math.cos(ang - spread) * reach, y - s * 0.1 + Math.sin(ang - spread) * reach);
+    ctx.lineTo(x + Math.cos(ang + spread) * reach, y - s * 0.1 + Math.sin(ang + spread) * reach);
+    ctx.closePath(); ctx.fill();
+    person(x, y + bob, s, "#1f7a6d", "#e8b98a", 1, 0);
+    /* topi + senter di tangan */
+    ctx.fillStyle = "#14524a";
+    ctx.beginPath(); ctx.arc(x, y - s * 0.38 + bob, s * 0.16, Math.PI, 0); ctx.fill();
+    ctx.fillRect(x - s * 0.2, y - s * 0.4 + bob, s * 0.4, s * 0.05);
+    var hx = x + Math.cos(ang) * s * 0.24, hy = y - s * 0.1 + Math.sin(ang) * s * 0.24 + bob;
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(ang);
+    ctx.fillStyle = "#2b2b33"; ctx.fillRect(-s * 0.05, -s * 0.055, s * 0.17, s * 0.11);
+    ctx.fillStyle = "#ffe296"; ctx.fillRect(s * 0.1, -s * 0.07, s * 0.045, s * 0.14);
+    ctx.restore();
+  } else if (t.type === "kentongan"){
+    var swing = t.flash > 0 ? Math.sin(t.flash / 0.22 * Math.PI) * 0.16 : Math.sin(animTime * 1.6 + t.row) * 0.03;
+    ctx.strokeStyle = "#5a3d1c"; ctx.lineWidth = Math.max(2.4, s * 0.07); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.34, y + s * 0.34); ctx.lineTo(x - s * 0.34, y - s * 0.42);
+    ctx.moveTo(x + s * 0.34, y + s * 0.34); ctx.lineTo(x + s * 0.34, y - s * 0.42);
+    ctx.moveTo(x - s * 0.42, y - s * 0.42); ctx.lineTo(x + s * 0.42, y - s * 0.42);
+    ctx.stroke();
+    ctx.save(); ctx.translate(x, y - s * 0.42); ctx.rotate(swing);
+    ctx.strokeStyle = "rgba(244,236,216,.7)"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.16, 0); ctx.lineTo(-s * 0.16, s * 0.16);
+    ctx.moveTo(s * 0.16, 0); ctx.lineTo(s * 0.16, s * 0.16);
+    ctx.stroke();
+    var bg = ctx.createLinearGradient(0, s * 0.14, 0, s * 0.52);
+    bg.addColorStop(0, "#d9a05b"); bg.addColorStop(0.5, "#b97f3a"); bg.addColorStop(1, "#8a5a2b");
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-s * 0.3, s * 0.14, s * 0.6, s * 0.38, s * 0.17);
+    else ctx.rect(-s * 0.3, s * 0.14, s * 0.6, s * 0.38);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(90,61,28,.8)"; ctx.lineWidth = 1.6;
+    [-0.14, 0.02, 0.18].forEach(function(off){
+      ctx.beginPath(); ctx.moveTo(off * s, s * 0.16); ctx.lineTo(off * s, s * 0.5); ctx.stroke();
+    });
+    ctx.fillStyle = "#5a3d1c";
+    ctx.beginPath(); ctx.ellipse(s * 0.3, s * 0.33, s * 0.045, s * 0.15, 0, 0, 6.283); ctx.fill();
+    ctx.restore();
+    /* pemukul */
+    ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = Math.max(2, s * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(x + s * 0.4, y + s * 0.3);
+    ctx.lineTo(x + s * 0.26, y + s * 0.02 - (t.flash > 0 ? s * 0.12 : 0));
+    ctx.stroke();
+  } else if (t.type === "anjing"){
+    var face = t.target && Math.cos(t.angle) < 0 ? -1 : 1;
+    var wag = Math.sin(animTime * 9 + t.col * 2) * 0.5;
+    var lunge = t.flash > 0 ? Math.sin(t.flash / 0.22 * Math.PI) * s * 0.1 * face : 0;
+    ctx.save(); ctx.translate(x + lunge, y + bob); ctx.scale(face, 1);
+    ctx.strokeStyle = "#b99a6e"; ctx.lineWidth = Math.max(2.2, s * 0.06); ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.3, -s * 0.02);
+    ctx.quadraticCurveTo(-s * 0.46, -s * 0.2, -s * 0.42 + Math.sin(wag) * s * 0.08, -s * 0.34);
+    ctx.stroke();
+    ctx.fillStyle = "#d8c39a";
+    ctx.fillRect(-s * 0.26, s * 0.12, s * 0.09, s * 0.24);
+    ctx.fillRect(s * 0.14, s * 0.12, s * 0.09, s * 0.24);
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 0.34, s * 0.2, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#a87f4f";
+    ctx.beginPath(); ctx.ellipse(-s * 0.08, -s * 0.06, s * 0.16, s * 0.11, -0.4, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#e8dcc0";
+    ctx.beginPath(); ctx.arc(s * 0.34, -s * 0.16, s * 0.17, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(s * 0.5, -s * 0.1, s * 0.11, s * 0.08, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#8a5a2b";
+    ctx.beginPath();
+    ctx.moveTo(s * 0.24, -s * 0.3); ctx.lineTo(s * 0.36, -s * 0.44); ctx.lineTo(s * 0.4, -s * 0.26);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#14100a";
+    ctx.beginPath(); ctx.arc(s * 0.6, -s * 0.12, s * 0.035, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.38, -s * 0.2, s * 0.032, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = "#e5484d"; ctx.lineWidth = Math.max(2, s * 0.055);
+    ctx.beginPath(); ctx.moveTo(s * 0.2, -s * 0.26); ctx.lineTo(s * 0.26, -s * 0.02); ctx.stroke();
+    ctx.restore();
+  } else if (t.type === "mercon"){
+    ctx.fillStyle = "#3a2a16";
+    ctx.fillRect(x - s * 0.36, y + s * 0.18, s * 0.72, s * 0.16);
+    var sticks = [[-0.24, 0.52], [-0.08, 0.68], [0.08, 0.6], [0.24, 0.46]];
+    for (var i = 0; i < sticks.length; i++){
+      var sx = x + sticks[i][0] * s, sh = sticks[i][1] * s;
+      ctx.fillStyle = i % 2 ? "#b02a30" : "#e5484d";
+      ctx.fillRect(sx - s * 0.065, y + s * 0.2 - sh, s * 0.13, sh);
+      ctx.fillStyle = "#ffc94d";
+      ctx.fillRect(sx - s * 0.065, y + s * 0.2 - sh, s * 0.13, s * 0.05);
+      ctx.fillRect(sx - s * 0.065, y + s * 0.08, s * 0.13, s * 0.045);
+      ctx.strokeStyle = "#f4ecd8"; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(sx, y + s * 0.2 - sh);
+      ctx.quadraticCurveTo(sx + s * 0.07, y + s * 0.12 - sh, sx + s * 0.12, y + s * 0.08 - sh);
+      ctx.stroke();
+      if (Math.sin(animTime * 13 + i * 2.4 + t.col) > 0.55){
+        ctx.fillStyle = "#ffe296";
+        ctx.beginPath();
+        ctx.arc(sx + s * 0.13, y + s * 0.07 - sh, s * 0.035, 0, 6.283); ctx.fill();
+      }
+    }
+    ctx.strokeStyle = "#ffc94d"; ctx.lineWidth = Math.max(1.6, s * 0.04);
+    ctx.beginPath(); ctx.moveTo(x - s * 0.34, y + s * 0.14); ctx.lineTo(x + s * 0.34, y + s * 0.14); ctx.stroke();
+  }
+
+  /* penanda level */
+  for (var lv = 0; lv < t.level; lv++){
+    ctx.fillStyle = "#ffc94d";
+    ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(x + (lv - (t.level - 1) / 2) * s * 0.17, y + s * 0.47, s * 0.055, 0, 6.283);
+    ctx.fill(); ctx.stroke();
+  }
+}
+
+function drawEnemy(e){
+  var s = view.cell, x = e.x * s, y = e.y * s;
+  var bob = Math.abs(Math.sin(animTime * 7 + e.wob)) * s * 0.045;
+  var hurt = e.hurt > 0;
+  ctx.save();
+  if (e.type === "tuyul") ctx.globalAlpha = 0.68;
+
+  if (e.type === "jemuran"){
+    shadow(x, y + s * 0.4, s, 0.3);
+    person(x, y - bob, s, hurt ? "#ff8a8e" : "#2e4a73", "#e8b98a", 0.98, 0);
+    /* buntalan kain di pundak */
+    var cols = ["#7fb2e5", "#f4ecd8", "#e5484d", "#3ec6b8"];
+    for (var i = 0; i < 4; i++){
+      ctx.fillStyle = cols[i];
+      ctx.beginPath();
+      ctx.arc(x - e.face * s * 0.2 + (i % 2) * s * 0.13 - s * 0.06,
+              y - s * 0.34 - bob + Math.floor(i / 2) * s * 0.13, s * 0.13, 0, 6.283);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#14100a";
+    ctx.beginPath(); ctx.arc(x, y - s * 0.42 - bob, s * 0.155, Math.PI, 0); ctx.fill();
+  } else if (e.type === "motor"){
+    shadow(x, y + s * 0.34, s, 0.42);
+    ctx.save(); ctx.translate(x, y - bob * 0.4); ctx.scale(e.face, 1);
+    /* lampu motor */
+    var hg = ctx.createRadialGradient(s * 0.42, -s * 0.08, 0, s * 0.42, -s * 0.08, s * 0.85);
+    hg.addColorStop(0, "rgba(255,226,150,.4)"); hg.addColorStop(1, "rgba(255,226,150,0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(s * 0.42, -s * 0.08);
+    ctx.lineTo(s * 1.2, -s * 0.3); ctx.lineTo(s * 1.2, s * 0.16);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#14100a";
+    ctx.beginPath(); ctx.arc(-s * 0.34, s * 0.24, s * 0.17, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.36, s * 0.24, s * 0.17, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#9aa7c2";
+    ctx.beginPath(); ctx.arc(-s * 0.34, s * 0.24, s * 0.07, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.36, s * 0.24, s * 0.07, 0, 6.283); ctx.fill();
+    ctx.fillStyle = hurt ? "#ff8a8e" : "#b02a30";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.4, s * 0.2); ctx.lineTo(-s * 0.12, -s * 0.06);
+    ctx.lineTo(s * 0.22, -s * 0.06); ctx.lineTo(s * 0.42, s * 0.2);
+    ctx.lineTo(s * 0.3, s * 0.24); ctx.lineTo(-s * 0.26, s * 0.24);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#2b2b33"; ctx.lineWidth = Math.max(2, s * 0.05); ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(s * 0.3, -s * 0.02); ctx.lineTo(s * 0.42, -s * 0.26); ctx.stroke();
+    /* pengendara */
+    ctx.strokeStyle = "#232a3d"; ctx.lineWidth = Math.max(2.6, s * 0.09);
+    ctx.beginPath(); ctx.moveTo(-s * 0.08, -s * 0.16); ctx.lineTo(s * 0.06, s * 0.14); ctx.stroke();
+    ctx.fillStyle = hurt ? "#ff8a8e" : "#274b63";
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.24, -s * 0.1); ctx.lineTo(-s * 0.14, -s * 0.44);
+    ctx.lineTo(s * 0.1, -s * 0.44); ctx.lineTo(s * 0.14, -s * 0.12);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#274b63"; ctx.lineWidth = Math.max(2.4, s * 0.08);
+    ctx.beginPath(); ctx.moveTo(s * 0.06, -s * 0.38); ctx.lineTo(s * 0.4, -s * 0.24); ctx.stroke();
+    ctx.fillStyle = "#e5484d";
+    ctx.beginPath(); ctx.arc(-s * 0.02, -s * 0.56, s * 0.17, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#f4ecd8";
+    ctx.fillRect(-s * 0.19, -s * 0.6, s * 0.34, s * 0.07);
+    ctx.restore();
+  } else if (e.type === "tuyul"){
+    var glow = ctx.createRadialGradient(x, y, 0, x, y, s * 0.55);
+    glow.addColorStop(0, "rgba(160,240,200,.35)"); glow.addColorStop(1, "rgba(160,240,200,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.arc(x, y, s * 0.55, 0, 6.283); ctx.fill();
+    var hover = Math.sin(animTime * 3.4 + e.wob) * s * 0.05;
+    person(x, y + hover, s, hurt ? "#ffb3b5" : "#e6f2e4", "#f2e8d8", 0.66, 0);
+    ctx.fillStyle = "#14100a";
+    ctx.beginPath(); ctx.arc(x - s * 0.05, y - s * 0.24 + hover, s * 0.028, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + s * 0.05, y - s * 0.24 + hover, s * 0.028, 0, 6.283); ctx.fill();
+  } else if (e.type === "begal"){
+    shadow(x, y + s * 0.46, s, 0.42);
+    person(x, y - bob * 0.6, s, hurt ? "#ff8a8e" : "#3d2b52", "#d99a68", 1.32, 0);
+    /* bahu lebar + masker */
+    ctx.fillStyle = hurt ? "#ff8a8e" : "#2c1f3d";
+    ctx.beginPath(); ctx.ellipse(x, y - s * 0.3 - bob * 0.6, s * 0.34, s * 0.16, 0, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#14100a";
+    ctx.fillRect(x - s * 0.15, y - s * 0.5 - bob * 0.6, s * 0.3, s * 0.13);
+    ctx.fillStyle = "#f4ecd8";
+    ctx.beginPath(); ctx.arc(x - s * 0.07, y - s * 0.44 - bob * 0.6, s * 0.03, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + s * 0.07, y - s * 0.44 - bob * 0.6, s * 0.03, 0, 6.283); ctx.fill();
+    /* karung hasil jarahan */
+    ctx.fillStyle = "#6e5836";
+    ctx.beginPath(); ctx.ellipse(x - e.face * s * 0.36, y + s * 0.08, s * 0.19, s * 0.24, 0.3, 0, 6.283); ctx.fill();
+  } else if (e.type === "bos"){
+    shadow(x, y + s * 0.52, s, 0.5);
+    person(x, y - bob * 0.5, s, hurt ? "#ff8a8e" : "#241a3d", "#e8b98a", 1.52, 0);
+    /* jas + dasi */
+    ctx.fillStyle = "#f4ecd8";
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.1, y - s * 0.34); ctx.lineTo(x + s * 0.1, y - s * 0.34);
+    ctx.lineTo(x, y + s * 0.02); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#e5484d";
+    ctx.fillRect(x - s * 0.035, y - s * 0.32, s * 0.07, s * 0.3);
+    /* rantai emas */
+    ctx.strokeStyle = "#ffc94d"; ctx.lineWidth = Math.max(2.4, s * 0.06);
+    ctx.beginPath(); ctx.arc(x, y - s * 0.3, s * 0.17, 0.25, Math.PI - 0.25); ctx.stroke();
+    ctx.fillStyle = "#ffc94d";
+    ctx.beginPath(); ctx.arc(x, y - s * 0.11, s * 0.07, 0, 6.283); ctx.fill();
+    /* topi fedora */
+    ctx.fillStyle = "#14100a";
+    ctx.beginPath(); ctx.ellipse(x, y - s * 0.72 - bob * 0.5, s * 0.34, s * 0.09, 0, 0, 6.283); ctx.fill();
+    ctx.fillRect(x - s * 0.19, y - s * 0.94 - bob * 0.5, s * 0.38, s * 0.24);
+    ctx.fillStyle = "#e5484d";
+    ctx.fillRect(x - s * 0.19, y - s * 0.76 - bob * 0.5, s * 0.38, s * 0.07);
+    /* karung uang */
+    ctx.fillStyle = "#8a744a";
+    ctx.beginPath(); ctx.ellipse(x + e.face * s * 0.44, y + s * 0.14, s * 0.22, s * 0.28, -0.25, 0, 6.283); ctx.fill();
+    ctx.fillStyle = "#ffc94d";
+    ctx.font = "900 " + Math.max(10, s * 0.3) + "px system-ui, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("Rp", x + e.face * s * 0.44, y + s * 0.14);
+    ctx.textAlign = "left";
+  }
+  ctx.restore();
+
+  /* penanda melambat */
+  if (e.slowTimer > 0){
+    ctx.strokeStyle = "rgba(127,178,229,.9)"; ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.arc(x, y, s * 0.42, animTime * 2, animTime * 2 + 6.283); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* HP bar */
+  var bw = s * (e.type === "bos" ? 1.05 : e.type === "begal" ? 0.85 : 0.66);
+  var bh = Math.max(4, s * 0.11);
+  var by = y - s * (e.type === "bos" ? 1.12 : e.type === "begal" ? 0.82 : e.type === "tuyul" ? 0.52 : 0.72);
+  var frac = Math.max(0, e.hp / e.maxHp);
+  ctx.fillStyle = "rgba(8,13,24,.82)";
+  ctx.fillRect(x - bw / 2 - 1, by - 1, bw + 2, bh + 2);
+  ctx.fillStyle = frac > 0.5 ? "#7ee08a" : frac > 0.25 ? "#ffc94d" : "#e5484d";
+  ctx.fillRect(x - bw / 2, by, bw * frac, bh);
+}
+
+function drawEffects(){
+  var s = view.cell, i, fx;
+  for (i = 0; i < effects.length; i++){
+    fx = effects[i];
+    var p = fx.t / fx.dur;
+    if (fx.kind === "beam"){
+      ctx.strokeStyle = fx.color; ctx.globalAlpha = 1 - p;
+      ctx.lineWidth = Math.max(1.6, s * 0.05 * (1 - p) + 0.6);
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(fx.x * s, fx.y * s); ctx.lineTo(fx.x2 * s, fx.y2 * s); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else if (fx.kind === "ring"){
+      ctx.strokeStyle = fx.color; ctx.globalAlpha = (1 - p) * 0.95;
+      ctx.lineWidth = Math.max(2, s * 0.07);
+      ctx.beginPath(); ctx.arc(fx.x * s, fx.y * s, fx.r * s * (0.25 + 0.75 * p), 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = (1 - p) * 0.35;
+      ctx.beginPath(); ctx.arc(fx.x * s, fx.y * s, fx.r * s * (0.15 + 0.6 * p), 0, 6.283); ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else if (fx.kind === "boom"){
+      var rr = fx.r * s * (0.3 + 0.7 * p);
+      var g = ctx.createRadialGradient(fx.x * s, fx.y * s, 0, fx.x * s, fx.y * s, rr);
+      g.addColorStop(0, "rgba(255,240,200," + (0.95 * (1 - p)) + ")");
+      g.addColorStop(0.45, "rgba(255,169,77," + (0.8 * (1 - p)) + ")");
+      g.addColorStop(1, "rgba(229,72,77,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(fx.x * s, fx.y * s, rr, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = "rgba(255,201,77," + (1 - p) + ")"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(fx.x * s, fx.y * s, rr, 0, 6.283); ctx.stroke();
+    }
+  }
+  for (i = 0; i < particles.length; i++){
+    var pt = particles[i];
+    ctx.globalAlpha = Math.max(0, 1 - pt.t / pt.dur);
+    ctx.fillStyle = pt.color;
+    ctx.beginPath(); ctx.arc(pt.x * s, pt.y * s, Math.max(1.2, pt.size * s), 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (i = 0; i < floaters.length; i++){
+    var fl = floaters[i];
+    ctx.globalAlpha = Math.max(0, 1 - fl.t / fl.dur);
+    ctx.font = "900 " + Math.max(12, s * 0.34) + "px system-ui, sans-serif";
+    ctx.lineWidth = 3.4; ctx.strokeStyle = "rgba(8,13,24,.85)";
+    var fy = (fl.y - fl.t * 0.75) * s;
+    ctx.strokeText(fl.text, fl.x * s, fy);
+    ctx.fillStyle = fl.color;
+    ctx.fillText(fl.text, fl.x * s, fy);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = "left";
+}
+
+function draw(){
+  if (el.game.hidden) return;
+  var s = view.cell;
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  if (S.shake > 0){
+    var sh = S.shake * s;
+    ctx.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
+  }
+  drawBoard();
+  var i;
+  var towers = S.towers.slice().sort(function(a, b){ return a.row - b.row; });
+  for (i = 0; i < towers.length; i++) drawTower(towers[i]);
+  var foes = S.enemies.slice().sort(function(a, b){ return a.y - b.y; });
+  for (i = 0; i < foes.length; i++) drawEnemy(foes[i]);
+  drawEffects();
+
+  /* kunang-kunang */
+  for (i = 0; i < 14; i++){
+    var fx = (hash2(i, 31) * COLS + Math.sin(animTime * 0.35 + i * 2.1) * 0.5) * s;
+    var fy = (hash2(i, 37) * ROWS + Math.cos(animTime * 0.28 + i * 1.6) * 0.5) * s;
+    var glowA = 0.25 + 0.55 * Math.max(0, Math.sin(animTime * 1.8 + i * 2.7));
+    ctx.fillStyle = "rgba(220,255,170," + (glowA * (1 - dawnT() * 0.7)) + ")";
+    ctx.beginPath(); ctx.arc(fx, fy, Math.max(1.4, s * 0.04), 0, 6.283); ctx.fill();
+  }
+
+  /* rona fajar di gelombang akhir */
+  var dt = dawnT();
+  if (dt > 0.55){
+    var g = ctx.createLinearGradient(0, 0, 0, view.h * 0.5);
+    g.addColorStop(0, "rgba(255,169,77," + ((dt - 0.55) * 0.4) + ")");
+    g.addColorStop(1, "rgba(255,169,77,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, view.w, view.h * 0.5);
+  }
+  /* vignette */
+  var v = ctx.createRadialGradient(view.w / 2, view.h / 2, view.h * 0.32, view.w / 2, view.h / 2, view.h * 0.78);
+  v.addColorStop(0, "rgba(0,0,0,0)");
+  v.addColorStop(1, "rgba(4,8,16,.42)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, view.w, view.h);
+}
+
+function resizeCanvas(){
+  var rect = el.board.getBoundingClientRect();
+  var w = rect.width || 360;
+  var h = w * ROWS / COLS;
+  view.dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  view.w = w; view.h = h; view.cell = w / COLS;
+  el.board.width = Math.round(w * view.dpr);
+  el.board.height = Math.round(h * view.dpr);
+}
+
+/* ================= Bangun legenda + dock ================= */
+function buildLegend(){
+  var th = "", eh = "", i, spec;
+  for (i = 0; i < TOWER_ORDER.length; i++){
+    spec = TOWERS[TOWER_ORDER[i]];
+    th += '<div class="legend-row"><span class="dot">' + TOWER_ICONS[spec.id] + '</span>' +
+      '<span><span class="nm">' + spec.name + '</span> <span class="cost">' + spec.cost + ' kas</span>' +
+      '<br><span class="ds">' + spec.role + '.</span></span></div>';
+  }
+  var order = ["jemuran", "motor", "tuyul", "begal", "bos"];
+  for (i = 0; i < order.length; i++){
+    spec = ENEMIES[order[i]];
+    eh += '<div class="legend-row"><span class="dot">' + ENEMY_ICONS[spec.id] + '</span>' +
+      '<span><span class="nm">' + spec.name + '</span>' +
+      '<br><span class="ds">' + spec.trait + '</span></span></div>';
+  }
+  $("legendTowers").innerHTML = th;
+  $("legendEnemies").innerHTML = eh;
+}
+function buildDock(){
+  el.dock.innerHTML = "";
+  TOWER_ORDER.forEach(function(id){
+    var spec = TOWERS[id];
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "card-tower";
+    btn.setAttribute("aria-pressed", "false");
+    btn.setAttribute("aria-label", spec.name + ", " + spec.cost + " kas. " + spec.role);
+    btn.innerHTML =
+      '<span class="ic">' + TOWER_ICONS[id] + '</span>' +
+      '<span><span class="nm">' + spec.name + '</span>' +
+      '<span class="rl" style="display:block">' + spec.role + '</span>' +
+      '<span class="pr" style="display:block">' + spec.cost + ' kas</span></span>';
+    btn.addEventListener("click", function(){
+      initAudio();
+      if (S.kas < spec.cost && S.selectedType !== id){
+        showToast("Kas RT belum cukup untuk " + spec.name + " (" + spec.cost + ").", true);
+        return;
+      }
+      S.selectedType = S.selectedType === id ? null : id;
+      if (S.selectedType){
+        S.selectedTower = null;
+        el.hint.textContent = spec.name + " dipilih — ketuk petak kosong untuk memasang.";
+      } else {
+        el.hint.textContent = "Pilih kartu, lalu ketuk petak kosong di samping gang.";
+      }
+      syncUI();
+    });
+    cardEls[id] = btn;
+    el.dock.appendChild(btn);
+  });
+}
+
+/* ================= Input papan ================= */
+function cellFromEvent(ev){
+  var rect = el.board.getBoundingClientRect();
+  var col = Math.floor((ev.clientX - rect.left) / rect.width * COLS);
+  var row = Math.floor((ev.clientY - rect.top) / rect.height * ROWS);
+  if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+  return { col: col, row: row };
+}
+el.board.addEventListener("pointerdown", function(ev){
+  initAudio();
+  if (S.screen !== "playing") return;
+  var cell = cellFromEvent(ev);
+  if (!cell) return;
+  var existing = towerAt(cell.col, cell.row);
+  if (existing){
+    S.selectedTower = existing;
+    S.selectedType = null;
+    syncUI();
+    return;
+  }
+  if (S.selectedType){
+    if (placeTower(S.selectedType, cell.col, cell.row)){
+      el.hint.textContent = "Terpasang. Ketuk penjaganya untuk upgrade atau jual.";
+    }
+    syncUI();
+    return;
+  }
+  S.selectedTower = null;
+  syncUI();
+});
+el.board.addEventListener("pointermove", function(ev){
+  hoverCell = cellFromEvent(ev);
+});
+el.board.addEventListener("pointerleave", function(){ hoverCell = null; });
+
+/* ================= Tombol ================= */
+function goMenu(){
+  S.screen = "menu";
+  S.waveActive = false;
+  el.game.hidden = true;
+  el.menu.hidden = false;
+  el.pauseOverlay.hidden = true;
+  el.endOverlay.hidden = true;
+}
+function setPaused(paused){
+  if (paused && S.screen === "playing"){
+    S.screen = "paused";
+    el.pauseOverlay.hidden = false;
+  } else if (!paused && S.screen === "paused"){
+    S.screen = "playing";
+    el.pauseOverlay.hidden = true;
+  }
+  syncUI();
+}
+$("btnStartMenu").addEventListener("click", function(){ initAudio(); startGame(); });
+el.btnWave.addEventListener("click", function(){ initAudio(); startWave(); });
+el.btnPause.addEventListener("click", function(){
+  initAudio();
+  if (S.screen === "playing") setPaused(true);
+  else if (S.screen === "paused") setPaused(false);
+});
+$("btnResume").addEventListener("click", function(){ initAudio(); setPaused(false); });
+$("btnRestartPause").addEventListener("click", function(){ initAudio(); startGame(); });
+$("btnMenuPause").addEventListener("click", goMenu);
+$("btnAgain").addEventListener("click", function(){ initAudio(); startGame(); });
+$("btnMenuEnd").addEventListener("click", goMenu);
+el.btnSpeed.addEventListener("click", function(){
+  initAudio();
+  S.speed = S.speed === 1 ? 2 : 1;
+  syncUI();
+});
+el.btnSound.addEventListener("click", function(){
+  initAudio();
+  S.soundOn = !S.soundOn;
+  if (S.soundOn) playSound("kas");
+  syncUI();
+});
+el.btnUpgrade.addEventListener("click", function(){
+  initAudio();
+  if (S.selectedTower) upgradeTower(S.selectedTower.col, S.selectedTower.row);
+});
+el.btnSell.addEventListener("click", function(){
+  initAudio();
+  if (S.selectedTower) sellTower(S.selectedTower.col, S.selectedTower.row);
+});
+$("btnClosePanel").addEventListener("click", function(){
+  S.selectedTower = null;
+  syncUI();
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape"){
+    if (S.screen === "playing" && S.selectedTower){ S.selectedTower = null; syncUI(); }
+    else if (S.screen === "playing") setPaused(true);
+    else if (S.screen === "paused") setPaused(false);
+  }
+  if (ev.key === " " && S.screen === "playing" && !S.waveActive && document.activeElement === document.body){
+    ev.preventDefault(); initAudio(); startWave();
+  }
+});
+window.addEventListener("resize", resizeCanvas);
+
+/* ================= Loop utama ================= */
+var lastTs = 0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if (!lastTs) lastTs = ts;
+  var dt = Math.min(0.1, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (S.screen === "playing"){
+    animTime += dt;
+    step(dt * S.speed);
+  } else if (S.screen === "win" || S.screen === "gameover"){
+    animTime += dt;
+    /* partikel sisa tetap bergerak di layar akhir */
+    for (var i = particles.length - 1; i >= 0; i--){
+      var p = particles[i];
+      p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 2.2 * dt;
+      if (p.t >= p.dur) particles.splice(i, 1);
+    }
+  }
+  draw();
+}
+
+/* ================= Init + API verifikasi ================= */
+buildLegend();
+buildDock();
+resizeCanvas();
+updateScore();
+syncUI();
+requestAnimationFrame(frame);
+
+window.__RONDA__ = {
+  step: step,
+  startGame: startGame,
+  placeTower: placeTower,
+  upgradeTower: upgradeTower,
+  sellTower: sellTower,
+  startWave: startWave,
+  TOWERS: TOWERS,
+  ENEMIES: ENEMIES,
+  WAVES: WAVES
+};
+})();
+</script>
+</body>
+</html>
